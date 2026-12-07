@@ -1,0 +1,28 @@
+name: habitat
+description: "An independent Information Engineering portfolio application."
+publish_to: none
+version: 1.0.0+1
+environment:
+  sdk: ^3.13.0
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.5.6
+  web: ^1.1.2
+  cupertino_icons: ^1.0.9
+  file_picker: 13.5.0
+  http: ^1.6.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  shared_preferences_platform_interface: ^2.4.2
+flutter:
+  uses-material-design: true
+
+  fonts:
+    - family: Body
+      fonts:
+        - asset: assets/fonts/Body.ttf
+
+
