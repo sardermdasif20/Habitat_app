@@ -1,7 +1,6 @@
 ﻿import { createServer } from 'node:http';
 import { timingSafeEqual } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
-import { connect } from 'mqtt';
 
 export function decodeReading(topic, payload, time = new Date()) {
   if (!/^habitat\/[a-zA-Z0-9_-]{1,60}$/.test(topic) || payload.length > 4096) return null;
@@ -45,7 +44,7 @@ export function snapshotHandler(readings, {token, origin, now = Date.now}) {
   };
 }
 
-function start() {
+async function start() {
   const {HABITAT_BROKER_URL, HABITAT_TOKEN, HABITAT_ORIGIN='http://localhost:8074',
     HABITAT_MQTT_USERNAME, HABITAT_MQTT_PASSWORD} = process.env;
   if (!HABITAT_BROKER_URL || !HABITAT_TOKEN || HABITAT_TOKEN.length < 24) {
@@ -54,6 +53,7 @@ function start() {
   const broker = new URL(HABITAT_BROKER_URL);
   if (!['mqtt:', 'mqtts:'].includes(broker.protocol)) throw new Error('Use an mqtt:// or mqtts:// broker.');
   const readings = new Map();
+  const { connect } = await import('mqtt');
   const client = connect(broker.href, {
     username: HABITAT_MQTT_USERNAME, password: HABITAT_MQTT_PASSWORD,
     reconnectPeriod: 3000, clean: true,
