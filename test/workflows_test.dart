@@ -41,7 +41,7 @@ void main() {
         await tester.pumpWidget(habitatApp(LocalData('test.ui', habitatSeed)));
         await tester.pumpAndSettle();
         expect(
-          find.text('Space conditions and device performance'),
+          find.text('Explore rooms and their most recent sensor readings.'),
           findsOneWidget,
         );
         for (final label in ['Rooms', 'Devices', 'Rules', 'Overview']) {
