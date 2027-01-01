@@ -5,6 +5,7 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'package:habitat/core/data.dart';
+import 'package:habitat/environment.dart';
 import 'package:habitat/main.dart';
 
 void main() {
