@@ -2,6 +2,9 @@
 import { timingSafeEqual } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 
+const readingLifetime = 300_000;
+const readingLimit = 100;
+
 export function decodeReading(topic, payload, time = new Date()) {
   if (!/^habitat\/[a-zA-Z0-9_-]{1,60}$/.test(topic) || payload.length > 4096) return null;
   let input;
@@ -16,6 +19,16 @@ export function decodeReading(topic, payload, time = new Date()) {
     sample[field] = value;
   }
   return sample;
+}
+
+export function storeReading(readings, reading, now = Date.now()) {
+  if (!readings.has(reading.topic) && readings.size >= readingLimit) {
+    for (const [topic, sample] of readings) {
+      if (now - Date.parse(sample.time) >= readingLifetime) readings.delete(topic);
+    }
+    if (readings.size >= readingLimit) return;
+  }
+  readings.set(reading.topic, reading);
 }
 
 export function snapshotHandler(readings, {token, origin, now = Date.now}) {
@@ -38,7 +51,8 @@ export function snapshotHandler(readings, {token, origin, now = Date.now}) {
     if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) {
       res.writeHead(401).end(); return;
     }
-    const samples = [...readings.values()].filter(r => now() - Date.parse(r.time) < 300000);
+    const time = now();
+    const samples = [...readings.values()].filter(r => time - Date.parse(r.time) < readingLifetime);
     res.writeHead(200, {'Content-Type': 'application/json; charset=utf-8'});
     res.end(JSON.stringify({version: 1, samples}));
   };
@@ -66,8 +80,7 @@ async function start() {
     if (packet.retain) return;
     const reading = decodeReading(topic, payload);
     if (!reading) return;
-    if (!readings.has(topic) && readings.size >= 100) return;
-    readings.set(topic, reading);
+    storeReading(readings, reading);
   });
   const server = createServer(snapshotHandler(readings, {token: HABITAT_TOKEN, origin: HABITAT_ORIGIN}));
   server.listen(8765, '127.0.0.1', () => console.log('Habitat bridge listening at http://127.0.0.1:8765/snapshot'));
